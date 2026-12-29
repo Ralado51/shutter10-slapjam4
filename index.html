@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="SHUTTER 10 — A 1924 vintage long-exposure comedy portrait game for Slapjam #4. Keep eccentric clients still for 10.00 seconds while real optical exposure burns every wiggle and pigeon onto the final photograph." />
+  <meta name="theme-color" content="#1a120d" />
+  <title>SHUTTER 10 — 1924 Long-Exposure Portrait Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23201610' stroke='%23d8a956' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23f4ead5' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23d8a956'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <div id="camera-body" class="camera-body">
+      <canvas id="game-canvas" width="720" height="1280" aria-label="SHUTTER 10 vintage camera viewfinder"></canvas>
+
+      <!-- Top Brass Camera Plate HUD -->
+      <header id="hud-top" class="hud-top hidden" aria-label="Camera status">
+        <div class="plate-meta">
+          <div id="hud-commission-num" class="plate-kicker">PLATE 01 / 05</div>
+          <div id="hud-client-name" class="plate-title">LORD PEMBERTON</div>
+          <div class="clarity-bar-wrap" aria-label="Film clarity">
+            <span class="clarity-label">CLARITY</span>
+            <div class="clarity-track">
+              <div id="hud-clarity-fill" class="clarity-fill" style="width: 100%"></div>
+            </div>
+            <span id="hud-clarity-pct" class="clarity-pct">100%</span>
+          </div>
+        </div>
+
+        <div class="hud-dial-gap" aria-hidden="true"></div>
+
+        <div class="hud-controls">
+          <button id="btn-mute" class="brass-icon-btn" type="button" aria-label="Toggle sound" title="Sound">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-gallery" class="brass-icon-btn" type="button" aria-label="Open darkroom gallery" title="Gallery">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom Camera Shutter Deck -->
+      <section id="hud-bottom" class="hud-bottom hidden" aria-label="Shutter controls">
+        <!-- Ready mode: Client Brief + Big Red Shutter Bulb -->
+        <div id="deck-ready" class="deck-ready">
+          <p id="client-brief" class="client-brief">Hold his toupee in drafts &middot; Boop the cat &middot; Flick pigeons!</p>
+          <div class="deck-ready-row">
+            <button id="btn-expose" class="btn-shutter" type="button">
+              <span class="shutter-lens-dot"></span>
+              <span class="shutter-text">
+                <span class="shutter-main">EXPOSE — 10.00s</span>
+                <span class="shutter-sub">Press to open vintage shutter</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Exposure mode: Real-time Exposure Meter + Alert Ticker + Retake -->
+        <div id="deck-exposing" class="deck-exposing hidden">
+          <div class="exposure-status-row">
+            <span id="live-alert-text" class="live-alert-text">SHUTTER OPEN — KEEP EVERYONE STILL!</span>
+            <button id="btn-abort" class="btn-abort" type="button" title="Abort &amp; retake plate">RETAKE</button>
+          </div>
+          <div class="film-strip-meter">
+            <div class="film-sprockets"></div>
+            <div class="film-progress-track">
+              <div id="film-progress-fill" class="film-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="film-sprockets"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Title Screen Overlay -->
+      <section id="overlay-title" class="overlay overlay-title" aria-label="SHUTTER 10 title screen">
+        <div class="studio-signboard">
+          <div class="ornament-rule">
+            <span class="ornament-line"></span>
+            <span class="ornament-star">&#x2726;</span>
+            <span class="ornament-line"></span>
+          </div>
+          <p class="sign-kicker">GRAND STUDIO &middot; EST. 1924</p>
+          <h1 class="sign-title">SHUTTER 10</h1>
+          <p class="sign-tagline">Your antique camera requires a <strong>10-second exposure</strong>.<br />Anything that moves burns a real blur onto the final photo.</p>
+
+          <div class="gesture-strip">
+            <div class="gesture-item">
+              <span class="gesture-tag">HOLD</span>
+              <span>Steady wigs, cakes &amp; snoozing uncles</span>
+            </div>
+            <div class="gesture-item">
+              <span class="gesture-tag">SWIPE</span>
+              <span>Flick away pigeons, bees, rivals &amp; ghosts</span>
+            </div>
+            <div class="gesture-item">
+              <span class="gesture-tag">TAP</span>
+              <span>Cancel sneezes, blinks, corks &amp; tears</span>
+            </div>
+          </div>
+
+          <button id="btn-start-studio" class="btn-brass-hero" type="button">OPEN STUDIO</button>
+          <button id="btn-title-gallery" class="btn-wood-ghost" type="button">DARKROOM GALLERY (5 CLIENTS)</button>
+          <p class="sign-footnote">Built for touch &amp; mouse &middot; Real 10s optical film exposure</p>
+        </div>
+      </section>
+
+      <!-- Darkroom Developing Photograph Overlay -->
+      <section id="overlay-develop" class="overlay overlay-develop hidden" aria-label="Developed photograph review">
+        <div class="darkroom-tray">
+          <div class="cabinet-card">
+            <div class="photo-well">
+              <img id="developed-photo-img" class="developed-photo-img" alt="Your developed 10-second long-exposure 1924 photograph" />
+              <div id="photo-develop-veil" class="photo-develop-veil"></div>
+              <div id="stamp-seal" class="stamp-seal hidden">MASTERPIECE</div>
+            </div>
+            <div class="cabinet-footer">
+              <div class="cabinet-meta-row">
+                <div>
+                  <div id="dev-plate-label" class="dev-plate-label">PLATE 01 &middot; 1924</div>
+                  <h2 id="dev-client-title" class="dev-client-title">LORD PEMBERTON</h2>
+                </div>
+                <div class="dev-score-box">
+                  <div id="dev-stars" class="dev-stars" aria-label="Star rating">&#x2605;&#x2605;&#x2605;</div>
+                  <div id="dev-clarity" class="dev-clarity">94% SHARP</div>
+                </div>
+              </div>
+              <blockquote id="dev-quote" class="dev-quote">"Exquisite! Not a single feather in sight!"</blockquote>
+            </div>
+          </div>
+
+          <div class="dev-actions">
+            <button id="btn-save-photo" class="btn-wood-secondary" type="button">SAVE PNG</button>
+            <button id="btn-dev-retake" class="btn-wood-secondary" type="button">RETAKE</button>
+            <button id="btn-dev-next" class="btn-brass-primary" type="button">NEXT CLIENT &#x2192;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Darkroom Gallery Wall Modal -->
+      <section id="overlay-gallery" class="overlay overlay-modal hidden" aria-label="Darkroom gallery wall">
+        <div class="gallery-sheet">
+          <div class="gallery-header">
+            <div>
+              <p class="sign-kicker" style="margin-bottom:2px">1924 DARKROOM ARCHIVE</p>
+              <h2 class="gallery-title">STUDIO GALLERY</h2>
+            </div>
+            <button id="btn-close-gallery" class="brass-icon-btn" type="button" aria-label="Close gallery">&times;</button>
+          </div>
+          <p class="gallery-sub">Select any client to shoot or retake their 10-second portrait. Your actual developed photos hang here!</p>
+          <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+      </section>
+
+      <!-- Studio Complete Finale Banner -->
+      <section id="overlay-finale" class="overlay overlay-modal hidden" aria-label="Royal photographer award">
+        <div class="studio-signboard">
+          <div class="ornament-rule">
+            <span class="ornament-line"></span>
+            <span class="ornament-star">&#x2726;</span>
+            <span class="ornament-line"></span>
+          </div>
+          <p class="sign-kicker">ALL FIVE PLATES DEVELOPED</p>
+          <h2 class="finale-title">ROYAL PHOTOGRAPHER</h2>
+          <p class="sign-tagline">You survived drafts, pigeons, sneezing Persians, leaning wedding cakes, opera rivals, and Victorian ghosts — ten seconds at a time.</p>
+          <div class="finale-stats">
+            <div class="f-stat">
+              <span class="f-label">TOTAL STARS</span>
+              <span id="finale-stars" class="f-val">15 / 15</span>
+            </div>
+            <div class="f-stat">
+              <span class="f-label">AVG CLARITY</span>
+              <span id="finale-avg" class="f-val">91%</span>
+            </div>
+          </div>
+          <button id="btn-finale-gallery" class="btn-brass-hero" type="button">ADMIRE GALLERY WALL</button>
+          <button id="btn-finale-title" class="btn-wood-ghost" type="button">BACK TO STUDIO FRONT</button>
+        </div>
+      </section>
+
+      <!-- Loading Curtain while Nano Banana assets decode -->
+      <div id="loading-curtain" class="loading-curtain">
+        <div class="loading-box">
+          <div class="loading-aperture"></div>
+          <p>LOADING 1924 GLASS PLATES&hellip;</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
