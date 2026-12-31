@@ -1,0 +1,40 @@
+{
+ "tracks": [
+  {
+   "file": "discoA_mexe",
+   "name": "MEXE E VIRA",
+   "bpm": 128,
+   "start": 0.05,
+   "loopStart": 7.55,
+   "loopEnd": 48.8,
+   "gain": 1
+  },
+  {
+   "file": "discoB_viva",
+   "name": "VIVA AS MULHERES",
+   "bpm": 128,
+   "start": 0.05,
+   "loopStart": 0.05,
+   "loopEnd": 45.05,
+   "gain": 1
+  },
+  {
+   "file": "discoC_baile",
+   "name": "BAILE DE ANO-NOVO",
+   "bpm": 128,
+   "start": 0.05,
+   "loopStart": 0.05,
+   "loopEnd": 60.05,
+   "gain": 1
+  },
+  {
+   "file": "virada_virou",
+   "name": "VIROU, VIROU, VIROU",
+   "bpm": 128,
+   "start": 0.05,
+   "loopStart": 7.55,
+   "loopEnd": 45.05,
+   "gain": 1
+  }
+ ]
+}
